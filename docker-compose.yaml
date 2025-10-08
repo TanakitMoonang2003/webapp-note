@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: note-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NUXT_PUBLIC_API_BASE=http://localhost:3001
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: note-backend
+    ports:
+      - "3001:4000" # host:container
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/noteapp
+      - PORT=4000
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:7
+    container_name: note-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:
